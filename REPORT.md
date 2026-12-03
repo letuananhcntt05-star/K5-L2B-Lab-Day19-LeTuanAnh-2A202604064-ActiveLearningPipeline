@@ -4,10 +4,17 @@ Giữ các đề mục và điền nội dung vào từng chỗ trống. Nếu c
 
 ## 1. Dữ liệu
 
-- **Weight khởi tạo** …
-- **Số ảnh test và số box theo từng lớp** (`car`, `truck`, `pedestrian`) …
-- **Cách tôi chọn 20 ảnh vòng 0 và lý do** …
-- **Quy ước tôi tự thêm khi gán nhãn** (kèm ID ảnh nếu có) …
+- **Weight khởi tạo:** `yolo26n.pt` (COCO), dùng cùng một weight cho mọi vòng. Cấu hình mặc định của notebook: 50 epoch, ảnh 640, `freeze=23`.
+- **Số ảnh test và số box theo từng lớp:** 30 ảnh, 99 box: `car` 80, `truck` 9, `pedestrian` 10. 4 ảnh test không có vật nào đạt tiêu chí (d19_035, d19_068, d19_139, d19_267), chủ yếu vì xe ở xa, cao dưới 16 px.
+- **Cách tôi chọn 20 ảnh vòng 0 và lý do:** dùng `al.py init --seed 42`. Lệnh này lấy ảnh lần lượt từ từng đoạn ghi trong pool, các ảnh cách nhau ít nhất 3 giây. Kết quả là 20 ảnh trải đều 7 đoạn ghi (R01, R02, R03, R07, R08, R09: mỗi đoạn 3 ảnh; R10: 2 ảnh), có cả nắng gắt, ngược sáng, bóng râm, phố đông xe và đường vắng. Tôi giữ nguyên danh sách gợi ý để tập train đầu đa dạng tình huống và không thiên về một đoạn ghi. Danh sách có 4 ảnh không có vật đạt tiêu chí (d19_039, d19_155, d19_195, d19_278). Tôi vẫn giữ các ảnh này làm mẫu âm (đường vắng, lóa nắng). Vòng 0 có 44 box: `car` 32, `truck` 7, `pedestrian` 5.
+- **Quy ước tôi tự thêm khi gán nhãn** (kèm ID ảnh nếu có):
+  - Quy trình: dùng detector COCO đề xuất box trước, sau đó soát từng ảnh theo guideline (phóng to, sửa lớp, xóa box sai, thêm vật bị sót).
+  - Vật cao khoảng 15 px (sát ngưỡng) thì bỏ, để ngưỡng 16 px được áp dụng nhất quán. Ví dụ: xe trắng ở d19_145 và d19_035, hàng xe đỗ bên trái d19_116, xe xa ở d19_180.
+  - Pickup thùng thấp chuẩn, kể cả có giá nóc hoặc đang kéo rơ-moóc, gán `car`: d19_037, d19_220, d19_084, d19_184, d19_212. Riêng rơ-moóc không gán.
+  - Xe có thùng hoặc thiết bị chuyên dụng gán `truck`: xe tải dịch vụ có thùng đồ nghề (d19_070, d19_272), xe camper hoặc nhà di động (d19_272), xe thùng lưới chở đồ làm vườn (d19_007, d19_047), xe công trình gắn bảng mũi tên (d19_137). Với đầu kéo, chỉ box phần xe kéo (d19_168).
+  - Người lái trong xe (d19_037), người đang đạp xe (d19_253), xe buýt hoặc shuttle (d19_084, d19_184) không gán.
+  - Vật tối, mờ, không chắc là gì thì bỏ: mép trái d19_024, vật trắng sau cây d19_115, xe trong bóng cây d19_170, mảng tối d19_156. Xe nhìn thấy trên kính tòa nhà (d19_170) coi là phản chiếu và bỏ.
+  - Người đứng sau xe, chỉ thấy phần thân trên, vẫn gán phần nhìn thấy (d19_266).
 
 ## 2. Kết quả từng phase
 
